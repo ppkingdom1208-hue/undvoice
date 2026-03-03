@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>にこおじスイッチ</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f7ede2;
+        }
+
+        .switch-container {
+            position: relative;
+            width: 90vw;
+            max-width: 800px;
+            aspect-ratio: 16 / 9; 
+            background-color: #e0d5c8;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .base-image, .btn-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .btn-img { pointer-events: none; }
+
+        .hit-area {
+            position: absolute;
+            cursor: pointer;
+            border-radius: 50%;
+            background: transparent; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 配置調整 */
+        .btn-ni { top: 35%; left: 18%; width: 15%; height: 25%; }
+        .btn-ko { top: 35%; left: 33%; width: 15%; height: 25%; }
+        .btn-o  { top: 40%; left: 48%; width: 15%; height: 25%; }
+        .btn-ji { top: 45%; left: 63%; width: 15%; height: 25%; }
+
+        .hit-area:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="switch-container">
+    <img src="におこじswitch1.png" alt="土台" class="base-image">
+    <img src="におこじswitch2.png" alt="に" class="btn-img">
+    <img src="におこじswitch3.png" alt="こ" class="btn-img">
+    <img src="におこじswitch4.png" alt="お" class="btn-img">
+    <img src="におこじswitch5.png" alt="じ" class="btn-img">
+
+    <div class="hit-area btn-ni" onclick="pressSwitch('ni')"></div>
+    <div class="hit-area btn-ko" onclick="pressSwitch('co')"></div>
+    <div class="hit-area btn-o"  onclick="pressSwitch('o')"></div>
+    <div class="hit-area btn-ji" onclick="pressSwitch('ji')"></div>
+</div>
+
+<audio id="bgm" src="おとうさんスイッチ　BGM 耳コピ.mp3" loop></audio>
+
+<audio id="ni-sound" src="ni.mp3" preload="auto"></audio>
+<audio id="co-sound" src="co.mp3" preload="auto"></audio>
+<audio id="o-sound" src="o.mp3" preload="auto"></audio>
+<audio id="ji-sound" src="ji.mp3" preload="auto"></audio>
+
+<script>
+    let bgmStarted = false;
+
+    function pressSwitch(id) {
+        // 最初のクリックでBGMを開始
+        if (!bgmStarted) {
+            const bgm = document.getElementById('bgm');
+            bgm.volume = 0.5; // BGMがうるさすぎないよう調整
+            bgm.play();
+            bgmStarted = true;
+        }
+
+        // ボイスを再生
+        const sound = document.getElementById(id + '-sound');
+        if (sound) {
+            sound.currentTime = 0;
+            sound.play();
+        }
+    }
+</script>
+
+</body>
+</html>
