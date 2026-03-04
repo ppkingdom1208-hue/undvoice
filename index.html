@@ -3,73 +3,236 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>にこおじスイッチ</title>
+    <title>にこおじスイッチ・デラックス</title>
     <style>
-        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-color: #f7ede2; font-family: sans-serif; }
-        .switch-container { position: relative; width: 95vw; max-width: 800px; aspect-ratio: 16 / 9; overflow: hidden; }
-        .base-image, .btn-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
-        .btn-img { pointer-events: none; }
-        .hit-area { position: absolute; cursor: pointer; border-radius: 50%; background: transparent; -webkit-tap-highlight-color: transparent; }
-        
-        /* ボタン位置 */
-        .btn-ni { top: 35%; left: 18%; width: 15%; height: 25%; }
-        .btn-ko { top: 35%; left: 33%; width: 15%; height: 25%; }
-        .btn-o  { top: 40%; left: 48%; width: 15%; height: 25%; }
-        .btn-ji { top: 45%; left: 63%; width: 15%; height: 25%; }
-
-        /* スタート画面のオーバーレイ */
-        #overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center;
-            z-index: 100; color: white; cursor: pointer; text-align: center;
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f7b074;
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            overflow: hidden;
         }
-        .start-msg { font-size: 24px; font-weight: bold; border: 2px solid white; padding: 20px 40px; border-radius: 50px; }
+
+        /* セレクト画面 */
+        #select-screen {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+
+        #select-screen h1 {
+            color: #4b2c20;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .menu-btn {
+            display: block;
+            width: 300px;
+            padding: 20px;
+            margin: 15px auto;
+            background-color: #fff;
+            border: 4px solid #4b2c20;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #4b2c20;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #4b2c20;
+        }
+
+        .menu-btn:hover {
+            background-color: #4b2c20;
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 0 #2a1812;
+        }
+
+        /* ゲーム画面 */
+        #game-screen {
+            display: none;
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16 / 9;
+        }
+
+        .base-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 10px 20px;
+            background: #fff;
+            border: 3px solid #4b2c20;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        /* ボタンの上に表示する文字（画像に文字がない場合の予備） */
+        .button-label {
+            font-size: 4.5vw;
+            font-weight: 900;
+            color: #4b2c20;
+            pointer-events: none;
+            text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff;
+        }
+
+        .hit-area {
+            position: absolute;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            transition: transform 0.1s ease-out;
+            /* background: rgba(255,0,0,0.2); // 配置確認用 */
+        }
+
+        .hit-area:active {
+            transform: scale(0.9);
+        }
+
+        /* 4つボタン（にこおじ）配置 */
+        .mode-4btn .btn-1 { top: 31%; left: 19%; width: 14%; height: 25%; }
+        .mode-4btn .btn-2 { top: 31%; left: 34%; width: 14%; height: 25%; }
+        .mode-4btn .btn-3 { top: 31%; left: 49%; width: 14%; height: 25%; }
+        .mode-4btn .btn-4 { top: 31%; left: 64%; width: 14%; height: 25%; }
+
+        /* 5つボタン（あいうえお等）配置 */
+        .mode-5btn .btn-1 { top: 32%; left: 15%; width: 11%; height: 21%; }
+        .mode-5btn .btn-2 { top: 32%; left: 27.5%; width: 11%; height: 21%; }
+        .mode-5btn .btn-3 { top: 32%; left: 40%; width: 11%; height: 21%; }
+        .mode-5btn .btn-4 { top: 32%; left: 52.5%; width: 11%; height: 21%; }
+        .mode-5btn .btn-5 { top: 32%; left: 65%; width: 11%; height: 21%; }
     </style>
 </head>
 <body>
 
-<div id="overlay" onclick="startApp()">
-    <div class="start-msg">にこおじスイッチをはじめる</div>
-</div>
+    <!-- 1. メニュー画面 -->
+    <div id="select-screen">
+        <h1>どのスイッチであそぶ？</h1>
+        <button class="menu-btn" onclick="startGame('nikooji')">にこおじスイッチ</button>
+        <button class="menu-btn" onclick="startGame('aiueo')">あいうえおスイッチ</button>
+        <button class="menu-btn" onclick="startGame('kakikukeko')">かきくけこスイッチ</button>
+    </div>
 
-<div class="switch-container">
-    <img src="におこじswitch1.png" class="base-image">
-    <img src="におこじswitch2.png" class="btn-img">
-    <img src="におこじswitch3.png" class="btn-img">
-    <img src="におこじswitch4.png" class="btn-img">
-    <img src="におこじswitch5.png" class="btn-img">
+    <!-- 2. スイッチ画面 -->
+    <div id="game-screen">
+        <button class="back-btn" onclick="backToMenu()">← もどる</button>
+        <!-- 画像はJavaScriptで切り替えます -->
+        <img src="" class="base-image" id="base-img" onerror="handleImageError()">
+        <div id="button-container"></div>
+    </div>
 
-    <div class="hit-area btn-ni" onclick="playVoice('ni')"></div>
-    <div class="hit-area btn-ko" onclick="playVoice('co')"></div>
-    <div class="hit-area btn-o"  onclick="playVoice('o')"></div>
-    <div class="hit-area btn-ji" onclick="playVoice('ji')"></div>
-</div>
+    <!-- 3. 音声ファイル -->
+    <audio id="bgm" src="おとうさんスイッチ BGM 耳コピ.mp3" loop preload="auto"></audio>
+    
+    <audio id="a" src="a.mp3"></audio>
+    <audio id="i" src="i.mp3"></audio>
+    <audio id="u" src="u.mp3"></audio>
+    <audio id="e" src="e.mp3"></audio>
+    <audio id="o1" src="o1.mp3"></audio>
 
-<audio id="bgm-sound" src="おとうさんスイッチ BGM 耳コピ.mp3" loop></audio>
-<audio id="ni-sound" src="ni.mp3" preload="auto"></audio>
-<audio id="co-sound" src="co.mp3" preload="auto"></audio>
-<audio id="o-sound" src="o.mp3" preload="auto"></audio>
-<audio id="ji-sound" src="ji.mp3" preload="auto"></audio>
+    <audio id="ka" src="ka.mp3"></audio>
+    <audio id="ki" src="ki.mp3"></audio>
+    <audio id="ku" src="ku.mp3"></audio>
+    <audio id="ke" src="ke.mp3"></audio>
+    <audio id="ko" src="ko.mp3"></audio>
 
-<script>
-    const bgm = document.getElementById('bgm-sound');
+    <audio id="ni" src="ni.mp3"></audio>
+    <audio id="ko_n" src="ko.mp3"></audio>
+    <audio id="o_n" src="o.mp3"></audio>
+    <audio id="ji" src="ji.mp3"></audio>
 
-    function startApp() {
-        // オーバーレイを消す
-        document.getElementById('overlay').style.display = 'none';
-        // BGMを開始
-        bgm.volume = 0.4;
-        bgm.play();
-    }
+    <script>
+        const config = {
+            nikooji: { 
+                mode: 'mode-4btn', 
+                image: 'におこじswitch1.png', 
+                btns: [
+                    {l: '', s: 'ni'}, {l: '', s: 'ko_n'}, {l: '', s: 'o_n'}, {l: '', s: 'ji'}
+                ] 
+            },
+            aiueo: { 
+                mode: 'mode-5btn', 
+                image: 'におこじswitch あいうえお.png', 
+                btns: [
+                    {l: '', s: 'a'}, {l: '', s: 'i'}, {l: '', s: 'u'}, {l: '', s: 'e'}, {l: '', s: 'o1'}
+                ] 
+            },
+            kakikukeko: { 
+                mode: 'mode-5btn', 
+                image: 'におこじswitch かきくけこ.png', 
+                btns: [
+                    {l: '', s: 'ka'}, {l: '', s: 'ki'}, {l: '', s: 'ku'}, {l: '', s: 'ke'}, {l: '', s: 'ko'}
+                ] 
+            }
+        };
 
-    function playVoice(id) {
-        const voice = document.getElementById(id + '-sound');
-        if (voice) {
-            voice.currentTime = 0;
-            voice.play();
+        function handleImageError() {
+            const img = document.getElementById('base-img');
+            if (!img.src || img.src.includes('undefined')) return;
+            alert('画像ファイル「' + img.src.split('/').pop() + '」が見つかりません。ファイル名を確認してね！');
         }
-    }
-</script>
 
+        function startGame(m) {
+            const data = config[m];
+            document.getElementById('select-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('game-screen').className = data.mode;
+            
+            // 画像を切り替え
+            const imgElement = document.getElementById('base-img');
+            imgElement.src = data.image;
+
+            const container = document.getElementById('button-container');
+            container.innerHTML = '';
+            data.btns.forEach((btn, i) => {
+                const div = document.createElement('div');
+                div.className = `hit-area btn-${i + 1}`;
+                
+                // 画像自体に文字がない場合のみ、プログラムで文字を表示する
+                if (btn.l) div.innerHTML = `<span class="button-label">${btn.l}</span>`;
+                
+                div.onclick = () => {
+                    const audio = document.getElementById(btn.s);
+                    if (audio) {
+                        audio.currentTime = 0;
+                        audio.play().catch(e => console.log("音声エラー:", e));
+                    }
+                };
+                container.appendChild(div);
+            });
+
+            const bgm = document.getElementById('bgm');
+            bgm.volume = 0.2;
+            bgm.play().catch(() => {});
+        }
+
+        function backToMenu() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('select-screen').style.display = 'block';
+            const bgm = document.getElementById('bgm');
+            bgm.pause();
+            bgm.currentTime = 0;
+        }
+    </script>
 </body>
 </html>
