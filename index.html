@@ -59,68 +59,92 @@
         /* ゲーム画面 */
         #game-screen {
             display: none;
+            width: 100vw;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 画像コンテナ：16:9比率を維持 */
+        #stage {
             position: relative;
-            width: 100%;
-            max-width: 900px;
+            width: 95vw;
+            max-width: 1000px;
             aspect-ratio: 16 / 9;
         }
 
+        /* ベース画像（下層） */
         .base-image {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
             object-fit: contain;
-            display: block;
+            z-index: 1;
         }
 
-        .back-btn {
+        /* 透過ボタン画像（上層） */
+        .button-layer {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            padding: 10px 20px;
-            background: #fff;
-            border: 3px solid #4b2c20;
-            border-radius: 30px;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            z-index: 2;
             cursor: pointer;
-            font-weight: bold;
-            z-index: 10;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* ボタンの上に表示する文字 */
-        .button-label {
-            font-size: 4.5vw;
-            font-weight: 900;
-            color: #4b2c20;
+        /* 透明な当たり判定（従来の hit-area を画像に合わせる） */
+        #button-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
             pointer-events: none;
-            text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff;
         }
 
         .hit-area {
             position: absolute;
             cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            pointer-events: auto;
             border-radius: 50%;
-            transition: transform 0.1s ease-out;
-            /* background: rgba(255,0,0,0.3); /* デバッグ用：位置を確認したいときはここを戻すと赤く見えます */
+            /* ズレ確認用: background: rgba(255,0,0,0.2); */
         }
 
         .hit-area:active {
-            transform: scale(0.9);
+            transform: scale(0.95);
         }
 
-        /* 4つボタン（にこおじ）配置微調整 */
-        .mode-4btn .btn-1 { top: 32%; left: 19.5%; width: 13%; height: 23%; }
-        .mode-4btn .btn-2 { top: 32%; left: 34.5%; width: 13%; height: 23%; }
-        .mode-4btn .btn-3 { top: 32%; left: 49.5%; width: 13%; height: 23%; }
-        .mode-4btn .btn-4 { top: 32%; left: 64.5%; width: 13%; height: 23%; }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 12px 24px;
+            background: #fff;
+            border: 3px solid #4b2c20;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 4px 0 #4b2c20;
+        }
 
-        /* 5つボタン（あいうえお等）配置微調整 */
-        .mode-5btn .btn-1 { top: 33%; left: 15.5%; width: 10%; height: 20%; }
-        .mode-5btn .btn-2 { top: 33%; left: 28%; width: 10%; height: 20%; }
-        .mode-5btn .btn-3 { top: 33%; left: 40.5%; width: 10%; height: 20%; }
-        .mode-5btn .btn-4 { top: 33%; left: 53%; width: 10%; height: 20%; }
-        .mode-5btn .btn-5 { top: 33%; left: 65.5%; width: 10%; height: 20%; }
+        /* 位置定義 */
+        .mode-4btn .btn-1 { top: 31%; left: 19%; width: 14%; height: 25%; }
+        .mode-4btn .btn-2 { top: 31%; left: 34%; width: 14%; height: 25%; }
+        .mode-4btn .btn-3 { top: 31%; left: 49%; width: 14%; height: 25%; }
+        .mode-4btn .btn-4 { top: 31%; left: 64%; width: 14%; height: 25%; }
+
+        .mode-5btn .btn-1 { top: 32%; left: 15.5%; width: 11%; height: 21%; }
+        .mode-5btn .btn-2 { top: 32%; left: 28%; width: 11%; height: 21%; }
+        .mode-5btn .btn-3 { top: 32%; left: 40.5%; width: 11%; height: 21%; }
+        .mode-5btn .btn-4 { top: 32%; left: 53%; width: 11%; height: 21%; }
+        .mode-5btn .btn-5 { top: 32%; left: 65.5%; width: 11%; height: 21%; }
     </style>
 </head>
 <body>
@@ -136,28 +160,31 @@
     <!-- 2. スイッチ画面 -->
     <div id="game-screen">
         <button class="back-btn" onclick="backToMenu()">← もどる</button>
-        <!-- 画像はJavaScriptで切り替えます -->
-        <img src="" class="base-image" id="base-img">
-        <div id="button-container"></div>
+        <div id="stage">
+            <img src="" class="base-image" id="base-img">
+            <!-- 透過ボタン画像を重ねる -->
+            <img src="" class="button-layer" id="btn-layer">
+            <div id="button-overlay"></div>
+        </div>
     </div>
 
-    <!-- 3. 音声ファイル -->
+    <!-- 音声ファイル -->
     <audio id="bgm" src="おとうさんスイッチ BGM 耳コピ.mp3" loop preload="auto"></audio>
-    
     <audio id="a" src="a.mp3"></audio>
     <audio id="i" src="i.mp3"></audio>
     <audio id="u" src="u.mp3"></audio>
     <audio id="e" src="e.mp3"></audio>
     <audio id="o1" src="o1.mp3"></audio>
-
     <audio id="ka" src="ka.mp3"></audio>
     <audio id="ki" src="ki.mp3"></audio>
     <audio id="ku" src="ku.mp3"></audio>
     <audio id="ke" src="ke.mp3"></audio>
-    <audio id="ko" src="ko.mp3"></audio>
-
+    
+    <!-- 音声指定の修正 -->
+    <audio id="ko_wav" src="ko.mp3"></audio> <!-- かきくけこの「こ」は ko.mp3 -->
+    <audio id="co_wav" src="co.mp3"></audio> <!-- にこおじの「こ」は co.mp3 -->
+    
     <audio id="ni" src="ni.mp3"></audio>
-    <audio id="ko_n" src="ko.mp3"></audio>
     <audio id="o_n" src="o.mp3"></audio>
     <audio id="ji" src="ji.mp3"></audio>
 
@@ -165,76 +192,63 @@
         const config = {
             nikooji: { 
                 mode: 'mode-4btn', 
-                image: 'におこじswitch1.png', 
-                btns: [
-                    {l: '', s: 'ni'}, {l: '', s: 'ko_n'}, {l: '', s: 'o_n'}, {l: '', s: 'ji'}
-                ] 
+                base: 'におこじswitch1.png', 
+                layer: 'におこじswitch1.png', // 透過PNGを重ねる
+                btns: [{s: 'ni'}, {s: 'co_wav'}, {s: 'o_n'}, {s: 'ji'}] 
             },
             aiueo: { 
                 mode: 'mode-5btn', 
-                image: 'におこじswitch あいうえお.png', 
-                btns: [
-                    {l: '', s: 'a'}, {l: '', s: 'i'}, {l: '', s: 'u'}, {l: '', s: 'e'}, {l: '', s: 'o1'}
-                ] 
+                base: 'におこじswitch あいうえお.png', 
+                layer: 'におこじswitch あいうえお.png',
+                btns: [{s:'a'}, {s:'i'}, {s:'u'}, {s:'e'}, {s:'o1'}] 
             },
             kakikukeko: { 
                 mode: 'mode-5btn', 
-                image: 'におこじswitch かきくけこ.png', 
-                btns: [
-                    {l: '', s: 'ka'}, {l: '', s: 'ki'}, {l: '', s: 'ku'}, {l: '', s: 'ke'}, {l: '', s: 'ko'}
-                ] 
+                base: 'におこじswitch かきくけこ.png', 
+                layer: 'におこじswitch かきくけこ.png',
+                btns: [{s:'ka'}, {s:'ki'}, {s:'ku'}, {s:'ke'}, {s:'ko_wav'}] 
             }
         };
 
         const imgElement = document.getElementById('base-img');
-        
-        // 画像エラーハンドリングを改善（読み込み開始から一定時間後に判定）
-        imgElement.onerror = function() {
-            const currentSrc = imgElement.src.split('/').pop();
-            if (currentSrc && currentSrc !== "") {
-                alert('画像ファイル「' + decodeURIComponent(currentSrc) + '」が見つかりません。GitHubに正しくアップロードされているか、ファイル名に間違いがないか確認してね！');
-            }
-        };
+        const layerElement = document.getElementById('btn-layer');
+        const overlay = document.getElementById('button-overlay');
 
         function startGame(m) {
             const data = config[m];
             document.getElementById('select-screen').style.display = 'none';
-            document.getElementById('game-screen').style.display = 'block';
-            document.getElementById('game-screen').className = data.mode;
+            document.getElementById('game-screen').style.display = 'flex';
+            overlay.className = data.mode;
             
-            // 画像をセット
-            imgElement.src = data.image;
+            imgElement.src = data.base;
+            layerElement.src = data.layer; 
 
-            const container = document.getElementById('button-container');
-            container.innerHTML = '';
+            overlay.innerHTML = '';
             data.btns.forEach((btn, i) => {
                 const div = document.createElement('div');
                 div.className = `hit-area btn-${i + 1}`;
-                
-                if (btn.l) div.innerHTML = `<span class="button-label">${btn.l}</span>`;
-                
-                div.onclick = () => {
+                div.onclick = (e) => {
+                    e.preventDefault();
                     const audio = document.getElementById(btn.s);
                     if (audio) {
                         audio.currentTime = 0;
-                        audio.play().catch(e => console.log("音声エラー:", e));
+                        audio.play().catch(err => console.error(err));
                     }
                 };
-                container.appendChild(div);
+                overlay.appendChild(div);
             });
 
             const bgm = document.getElementById('bgm');
-            bgm.volume = 0.2;
+            bgm.volume = 0.15;
             bgm.play().catch(() => {});
         }
 
         function backToMenu() {
             document.getElementById('game-screen').style.display = 'none';
             document.getElementById('select-screen').style.display = 'block';
-            const bgm = document.getElementById('bgm');
-            bgm.pause();
-            bgm.currentTime = 0;
-            imgElement.src = ""; // リセット
+            document.getElementById('bgm').pause();
+            imgElement.src = "";
+            layerElement.src = "";
         }
     </script>
 </body>
