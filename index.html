@@ -17,7 +17,6 @@
             overflow: hidden;
         }
 
-        /* セレクト画面 */
         #select-screen {
             text-align: center;
             background: rgba(255, 255, 255, 0.95);
@@ -25,6 +24,8 @@
             border-radius: 30px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.3);
             z-index: 100;
+            max-height: 90vh;
+            overflow-y: auto;
         }
 
         #select-screen h1 {
@@ -56,7 +57,6 @@
             box-shadow: 0 7px 0 #2a1812;
         }
 
-        /* ゲーム画面 */
         #game-screen {
             display: none;
             width: 100vw;
@@ -82,7 +82,6 @@
             z-index: 1;
         }
 
-        /* 押したとき用のアニメーション画像 */
         .button-layer {
             position: absolute;
             top: 0;
@@ -92,10 +91,9 @@
             object-fit: contain;
             z-index: 2;
             pointer-events: none;
-            display: none; /* 通常は非表示 */
+            display: none;
         }
 
-        /* activeクラスがついたら表示 */
         .button-layer.active {
             display: block !important;
         }
@@ -130,13 +128,11 @@
             box-shadow: 0 4px 0 #4b2c20;
         }
 
-        /* 位置定義 */
         .mode-4btn .btn-1 { top: 31%; left: 19%; width: 14%; height: 25%; }
         .mode-4btn .btn-2 { top: 31%; left: 34%; width: 14%; height: 25%; }
         .mode-4btn .btn-3 { top: 31%; left: 49%; width: 14%; height: 25%; }
         .mode-4btn .btn-4 { top: 31%; left: 64%; width: 14%; height: 25%; }
 
-        /* 5ボタン座標（さしすせそ等に最適化） */
         .mode-5btn .btn-1 { top: 32%; left: 18.2%; width: 12%; height: 20%; }
         .mode-5btn .btn-2 { top: 32%; left: 31.0%; width: 12%; height: 20%; }
         .mode-5btn .btn-3 { top: 32%; left: 43.8%; width: 12%; height: 20%; }
@@ -152,6 +148,7 @@
         <button class="menu-btn" onclick="startGame('aiueo')">あいうえおスイッチ</button>
         <button class="menu-btn" onclick="startGame('kakikukeko')">かきくけこスイッチ</button>
         <button class="menu-btn" onclick="startGame('sasisuseso')">さしすせそスイッチ</button>
+        <button class="menu-btn" onclick="startGame('tacituteto')">たちつてとスイッチ</button>
     </div>
 
     <div id="game-screen">
@@ -168,6 +165,13 @@
     <audio id="ka" src="ka.mp3"></audio><audio id="ki" src="ki.mp3"></audio><audio id="ku" src="ku.mp3"></audio><audio id="ke" src="ke.mp3"></audio><audio id="ko_wav" src="ko.mp3"></audio>
     <audio id="sa" src="sa.mp3"></audio><audio id="si" src="si.mp3"></audio><audio id="su" src="su.mp3"></audio><audio id="se" src="se.mp3"></audio><audio id="so" src="so.mp3"></audio>
     <audio id="ni" src="ni.mp3"></audio><audio id="co_wav" src="co.mp3"></audio><audio id="o_n" src="o.mp3"></audio><audio id="ji" src="ji.mp3"></audio>
+
+    <!-- たちつてと 音声 -->
+    <audio id="ta" src="ta.mp3"></audio>
+    <audio id="ti" src="ti.mp3"></audio>
+    <audio id="tu" src="tu.mp3"></audio>
+    <audio id="te" src="te.mp3"></audio>
+    <audio id="to" src="to.mp3"></audio>
 
     <script>
         const config = {
@@ -195,6 +199,17 @@
                     {s:'su', img:'におこじswitch-す.png'}, 
                     {s:'se', img:'におこじswitch-せ.png'}, 
                     {s:'so', img:'におこじswitch-そ.png'}
+                ] 
+            },
+            tacituteto: { 
+                mode: 'mode-5btn', 
+                base: 'におこじswitch たちつてと.png', 
+                btns: [
+                    {s:'ta', img:'におこじswitch-た.png'}, 
+                    {s:'ti', img:'におこじswitch-ち.png'}, 
+                    {s:'tu', img:'におこじswitch-つ.png'}, 
+                    {s:'te', img:'におこじswitch-て.png'}, 
+                    {s:'to', img:'におこじswitch-と.png'}
                 ] 
             }
         };
@@ -224,13 +239,11 @@
                 
                 const pushBtn = (e) => {
                     e.preventDefault();
-                    // 音声再生
                     const audio = document.getElementById(btn.s);
                     if (audio) {
                         audio.currentTime = 0;
                         audio.play();
                     }
-                    // アニメーション（透過PNGを一瞬強制表示）
                     layerImg.classList.add('active');
                     setTimeout(() => layerImg.classList.remove('active'), 150);
                 };
