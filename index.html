@@ -149,6 +149,7 @@
         <button class="menu-btn" onclick="startGame('kakikukeko')">かきくけこスイッチ</button>
         <button class="menu-btn" onclick="startGame('sasisuseso')">さしすせそスイッチ</button>
         <button class="menu-btn" onclick="startGame('tacituteto')">たちつてとスイッチ</button>
+        <button class="menu-btn" onclick="startGame('naninuneno')">なにぬねのスイッチ</button>
     </div>
 
     <div id="game-screen">
@@ -164,14 +165,21 @@
     <audio id="a" src="a.mp3"></audio><audio id="i" src="i.mp3"></audio><audio id="u" src="u.mp3"></audio><audio id="e" src="e.mp3"></audio><audio id="o1" src="o1.mp3"></audio>
     <audio id="ka" src="ka.mp3"></audio><audio id="ki" src="ki.mp3"></audio><audio id="ku" src="ku.mp3"></audio><audio id="ke" src="ke.mp3"></audio><audio id="ko_wav" src="ko.mp3"></audio>
     <audio id="sa" src="sa.mp3"></audio><audio id="si" src="si.mp3"></audio><audio id="su" src="su.mp3"></audio><audio id="se" src="se.mp3"></audio><audio id="so" src="so.mp3"></audio>
-    <audio id="ni" src="ni.mp3"></audio><audio id="co_wav" src="co.mp3"></audio><audio id="o_n" src="o.mp3"></audio><audio id="ji" src="ji.mp3"></audio>
+    
+    <audio id="ni" src="ni.mp3"></audio>
+    <audio id="co_wav" src="co.mp3"></audio><audio id="o_n" src="o.mp3"></audio><audio id="ji" src="ji.mp3"></audio>
 
-    <!-- たちつてと 音声 -->
     <audio id="ta" src="ta.mp3"></audio>
     <audio id="ti" src="ti.mp3"></audio>
     <audio id="tu" src="tu.mp3"></audio>
     <audio id="te" src="te.mp3"></audio>
     <audio id="to" src="to.mp3"></audio>
+
+    <audio id="na" src="na.mp3"></audio>
+    <audio id="na_ni2" src="ni2.mp3"></audio>
+    <audio id="nu" src="nu.mp3"></audio>
+    <audio id="ne" src="ne.mp3"></audio>
+    <audio id="no" src="no.mp3"></audio>
 
     <script>
         const config = {
@@ -210,6 +218,18 @@
                     {s:'tu', img:'におこじswitch-つ.png'}, 
                     {s:'te', img:'におこじswitch-て.png'}, 
                     {s:'to', img:'におこじswitch-と.png'}
+                ] 
+            },
+            // なにぬねの（他のひらがなと完全に共通する綺麗なレイアウト構造）
+            naninuneno: { 
+                mode: 'mode-5btn', 
+                base: 'Gemini_Generated_Image_8g70do8g70do8g70.png', 
+                btns: [
+                    {s:'na', img:'におこじswitch-な.png'}, 
+                    {s:'na_ni2', img:'におこじswitch-に.png'}, 
+                    {s:'nu', img:'におこじswitch-ぬ.png'}, 
+                    {s:'ne', img:'におこじswitch-ね.png'}, 
+                    {s:'no', img:'におこじswitch-の.png'}
                 ] 
             }
         };
